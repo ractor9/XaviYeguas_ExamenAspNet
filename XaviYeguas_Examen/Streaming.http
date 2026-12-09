@@ -1,0 +1,153 @@
+### Canvia el port pel del teu projecte (Properties/launchSettings.json)
+@HostAddress = http://localhost:5000
+
+### ================================================================
+### EXAMEN · STREAMING
+### Emissions de Streaming.db: 1 Hollow Knight, 2 Celeste, 3 Provant indies (en directe),
+### 4 Mario 64, 5 Final de la lliga, 6 Monkey Island. Canals: 1 PixelaPixel, 2 SpeedMar, 3 RetroNit
+### Compte: el POST, el PUT i el DELETE canvien la BD. Si els repeteixes, el resultat canvia.
+### Per tornar a començar, torna a copiar el Streaming.db de Moodle.
+### ================================================================
+
+### EX1 · Tots els canals (200). Sense navegacions al JSON
+GET {{HostAddress}}/api/canals
+
+### ================================================================
+### EX2 · EMISSIONS D'UN CANAL
+### ================================================================
+
+### EX2 · PixelaPixel (200): Provant indies catalans, Celeste capítol 9, Hollow Knight al 100%
+GET {{HostAddress}}/api/canals/1/emissions
+
+### EX2 · RetroNit (200): Monkey Island sense guia
+GET {{HostAddress}}/api/canals/3/emissions
+
+### EX2 · El canal no existeix (404)
+GET {{HostAddress}}/api/canals/9/emissions
+
+### ================================================================
+### EX3 · PER CATEGORIA I MÍNIM D'ESPECTADORS
+### ================================================================
+
+### EX3 · SPEEDRUN amb 1000 o més (200): Mario 64 (7200), Celeste (1500). Categoria en minúscules
+GET {{HostAddress}}/api/emissions/categoria/speedrun/1000
+
+### EX3 · INDIE amb 0 o més (200): Hollow Knight (900), Provant indies (0). Enum com a text
+GET {{HostAddress}}/api/emissions/categoria/Indie/0
+
+### EX3 · ESPORTS amb 20000 o més (200, llista buida)
+GET {{HostAddress}}/api/emissions/categoria/ESPORTS/20000
+
+### EX3 · La categoria no existeix (400)
+GET {{HostAddress}}/api/emissions/categoria/RPG/0
+
+### ================================================================
+### EX4 · CREAR UNA EMISSIÓ
+### ================================================================
+
+### EX4 · 5 minuts (400 automàtic)
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RETRO",
+  "DuradaMinuts": 5,
+  "CanalID": 3
+}
+
+### EX4 · La categoria no existeix (400)
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RPG",
+  "DuradaMinuts": 120,
+  "CanalID": 3
+}
+
+### EX4 · El canal no existeix (404)
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RETRO",
+  "DuradaMinuts": 120,
+  "CanalID": 9
+}
+
+### EX4 · PixelaPixel ja té una emissió en directe (409)
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RETRO",
+  "DuradaMinuts": 120,
+  "CanalID": 1
+}
+
+### EX4 · RetroNit (201). Queda amb l'id 7, en directe
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RETRO",
+  "DuradaMinuts": 120,
+  "CanalID": 3
+}
+
+### EX4 · El mateix un altre cop: RetroNit ja és en directe (409)
+POST {{HostAddress}}/api/emissions
+Content-Type: application/json
+
+{
+  "Titol": "Grim Fandango de nit",
+  "Categoria": "RETRO",
+  "DuradaMinuts": 120,
+  "CanalID": 3
+}
+
+### EX4 · Comprovació: RetroNit té 2 emissions, la nova primer
+GET {{HostAddress}}/api/canals/3/emissions
+
+### ================================================================
+### EX5 · FINALITZAR UNA EMISSIÓ
+### ================================================================
+
+### EX5 · L'emissió no existeix (404)
+PUT {{HostAddress}}/api/emissions/99/finalitza/2000
+
+### EX5 · Espectadors negatius (400)
+PUT {{HostAddress}}/api/emissions/3/finalitza/-5
+
+### EX5 · Hollow Knight ja no és en directe (409)
+PUT {{HostAddress}}/api/emissions/1/finalitza/2000
+
+### EX5 · Provant indies acaba amb 2000 (200): PixelaPixel passa de 12000 a 12200 seguidors
+PUT {{HostAddress}}/api/emissions/3/finalitza/2000
+
+### EX5 · Un altre cop (409)
+PUT {{HostAddress}}/api/emissions/3/finalitza/2000
+
+### EX5 · Comprovació: PixelaPixel té 12200 seguidors
+GET {{HostAddress}}/api/canals
+
+### ================================================================
+### EX6 · ESBORRAR UNA EMISSIÓ
+### ================================================================
+
+### EX6 · L'emissió no existeix (404)
+DELETE {{HostAddress}}/api/emissions/99
+
+### EX6 · La de RetroNit creada a l'EX4 és en directe (409)
+DELETE {{HostAddress}}/api/emissions/7
+
+### EX6 · Celeste capítol 9 (204)
+DELETE {{HostAddress}}/api/emissions/2
+
+### EX6 · Comprovació: PixelaPixel ja no té Celeste
+GET {{HostAddress}}/api/canals/1/emissions
